@@ -6,12 +6,30 @@ metadata:
 spec:
   gatewayClassName: "{GATEWAY_CLASS_NAME}"
   listeners:
-  - name: http
+  - name: http-80
+    port: 80
+    protocol: HTTP
+    allowedRoutes:
+      namespaces:
+        from: Same
+  - name: http-8080
     port: 8080
     protocol: HTTP
     allowedRoutes:
       namespaces:
         from: Same
+  - name: https-443
+    port: 443
+    protocol: HTTPS
+    allowedRoutes:
+      namespaces:
+        from: Same
+    tls:
+      certificateRefs:
+      - group: ""
+        kind: Secret
+        name: tls-validity-checks-certificate
+        namespace: gateway-conformance-infra
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
@@ -20,7 +38,8 @@ metadata:
   namespace: gateway-conformance-infra
 spec:
   parentRefs:
-  - name: same-namespace
+  - name: same-namespace-with-http-listener-on-8080
+    sectionName: http-80
   rules:
   - matches:
     - path:
@@ -121,7 +140,8 @@ metadata:
   namespace: gateway-conformance-infra
 spec:
   parentRefs:
-  - name: same-namespace-with-https-listener
+  - name: same-namespace-with-http-listener-on-8080
+    sectionName: https-443
   rules:
   - matches:
     - path:
